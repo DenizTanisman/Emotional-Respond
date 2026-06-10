@@ -13,7 +13,7 @@ from sqlalchemy import DateTime, ForeignKey, String, Text, create_engine, func, 
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 from app.config import get_settings
-from app.models import MessageOut, Role
+from app.models import Emotion, MessageOut, Role
 
 
 class Base(DeclarativeBase):
@@ -41,6 +41,19 @@ class Message(Base):
     created_at: Mapped[str] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class MessageAnalysis(Base):
+    """Emotion line per customer message (green zone, derived from masked text)."""
+
+    __tablename__ = "message_analyses"
+
+    message_id: Mapped[int] = mapped_column(
+        ForeignKey("messages.id"), primary_key=True
+    )
+    emotion: Mapped[str] = mapped_column(String(32))
+    intensity: Mapped[int]
+    summary: Mapped[str] = mapped_column(String(240))
 
 
 @lru_cache
@@ -79,13 +92,33 @@ def add_message(conversation_id: str, role: Role, masked_text: str) -> MessageOu
         return _to_out(msg)
 
 
+def save_analysis(message_id: int, emotion: Emotion) -> None:
+    with Session(get_engine()) as session:
+        session.merge(
+            MessageAnalysis(
+                message_id=message_id,
+                emotion=emotion.emotion,
+                intensity=emotion.intensity,
+                summary=emotion.summary,
+            )
+        )
+        session.commit()
+
+
+def _analysis_for(session: Session, message_id: int) -> Emotion | None:
+    row = session.get(MessageAnalysis, message_id)
+    if row is None:
+        return None
+    return Emotion(emotion=row.emotion, intensity=row.intensity, summary=row.summary)
+
+
 def get_message(conversation_id: str, message_id: int) -> MessageOut | None:
     with Session(get_engine()) as session:
         msg = session.get(Message, message_id)
         # IDOR check: the message must belong to the conversation in the URL.
         if msg is None or msg.conversation_id != conversation_id:
             return None
-        return _to_out(msg)
+        return _to_out(msg, _analysis_for(session, msg.id))
 
 
 def list_messages(conversation_id: str) -> list[MessageOut]:
@@ -95,14 +128,15 @@ def list_messages(conversation_id: str) -> list[MessageOut]:
             .where(Message.conversation_id == conversation_id)
             .order_by(Message.id)
         ).all()
-        return [_to_out(m) for m in rows]
+        return [_to_out(m, _analysis_for(session, m.id)) for m in rows]
 
 
-def _to_out(msg: Message) -> MessageOut:
+def _to_out(msg: Message, analysis: Emotion | None = None) -> MessageOut:
     return MessageOut(
         id=msg.id,
         conversation_id=msg.conversation_id,
         role=Role(msg.role),
         masked_text=msg.masked_text,
         created_at=str(msg.created_at),
+        analysis=analysis,
     )

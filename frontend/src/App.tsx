@@ -132,9 +132,11 @@ export default function App() {
                     <span className="audit-note">reveal audited</span>
                   )}
                 </div>
-                <div className="analysis-placeholder">
-                  {/* emotion line lands here in Phase 3 */}
-                </div>
+                {m.analysis && (
+                  <div className="analysis-line">
+                    {`${m.analysis.emotion}(${m.analysis.intensity}): ${m.analysis.summary}`}
+                  </div>
+                )}
               </div>
             ))}
             <div ref={bottomRef} />

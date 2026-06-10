@@ -53,6 +53,7 @@ class MessageOut(BaseModel):
     role: Role
     masked_text: str
     created_at: str
+    analysis: "Emotion | None" = None  # emotion line (customer messages, P3+)
 
 
 class RevealOut(BaseModel):
@@ -90,3 +91,7 @@ class SuggestDecision(BaseModel):
 
     action: SuggestAction
     final_text: str = Field(default="", max_length=4000)
+
+
+# MessageOut.analysis forward-references Emotion (defined later in this file).
+MessageOut.model_rebuild()

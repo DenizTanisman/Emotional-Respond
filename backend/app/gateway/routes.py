@@ -13,6 +13,7 @@ from app import db
 from app.audit.log import write_event
 from app.masking.engine import MaskingEngine
 from app.models import MessageIn, MessageOut, Role
+from app.pipeline.graph import run_emotion
 
 router = APIRouter()
 
@@ -53,7 +54,15 @@ def register(limiter) -> APIRouter:
             message_id=msg.id,
             detail=",".join(s.token for s in result.spans),
         )
-        return msg
+        # Green-zone analysis on MASKED text only; never blocks message storage.
+        history = [
+            m.masked_text
+            for m in db.list_messages(conversation_id)
+            if m.role == Role.CUSTOMER and m.id != msg.id
+        ]
+        emotion = run_emotion(result.masked_text, history)
+        db.save_analysis(msg.id, emotion)
+        return msg.model_copy(update={"analysis": emotion})
 
     @router.post("/conversations/{conversation_id}/agent_messages", status_code=201)
     @limiter.limit("60/minute")
