@@ -1,0 +1,33 @@
+# Secrets & keys
+.env
+.env.local
+vault.key
+*.key
+
+# Databases (red & green zone)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# spaCy models are downloaded, not committed

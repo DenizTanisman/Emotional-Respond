@@ -1,0 +1,49 @@
+[project]
+name = "secure-cs-copilot-backend"
+version = "0.1.0"
+description = "Security-first customer-service AI copilot (DEMO) — backend"
+requires-python = ">=3.12,<3.13"
+
+# Pinned for reproducibility + slopsquatting safety. All names verified on PyPI.
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "pydantic==2.10.4",
+    "pydantic-settings==2.7.1",
+    "sqlalchemy==2.0.36",
+    "python-dotenv==1.0.1",
+    "cryptography==44.0.0",
+    "slowapi==0.1.9",
+    "presidio-analyzer==2.2.355",
+    "presidio-anonymizer==2.2.355",
+    "spacy==3.8.2",
+    "langgraph==0.2.60",
+    "litellm==1.55.10",
+    "httpx==0.28.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "pytest-asyncio==0.25.0",
+    "ruff==0.8.4",
+    "semgrep==1.99.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "S", "W"]
+# S101 (assert) is fine in tests; handled per-file below.
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning"]

@@ -1,0 +1,37 @@
+# Local-only semgrep config for the demo. Run: semgrep --config .semgrep.yml app/
+rules:
+  - id: no-sql-string-concat
+    languages: [python]
+    severity: ERROR
+    message: "Possible SQL string concatenation — use parameterized queries / SQLAlchemy."
+    patterns:
+      - pattern-either:
+          - pattern: $CONN.execute("..." + $X)
+          - pattern: $CONN.execute(f"...{$X}...")
+
+  - id: no-subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "subprocess with shell=True is forbidden."
+    pattern: subprocess.$F(..., shell=True, ...)
+
+  - id: no-debug-true
+    languages: [python]
+    severity: WARNING
+    message: "debug=True must not ship in served mode."
+    pattern-either:
+      - pattern: uvicorn.run(..., debug=True, ...)
+
+  - id: no-cors-wildcard
+    languages: [python]
+    severity: ERROR
+    message: "CORS wildcard '*' is forbidden — allow only the Vite dev origin."
+    pattern: allow_origins=["*"]
+
+  - id: no-hardcoded-vault-key
+    languages: [python]
+    severity: ERROR
+    message: "Crypto key must come from env, never a literal."
+    pattern-either:
+      - pattern: AESGCM("...")
+      - pattern: AESGCM(b"...")
