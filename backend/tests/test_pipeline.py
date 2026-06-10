@@ -41,6 +41,39 @@ def test_mock_keyword_table(text, expected):
     assert _mock_emotion(text).emotion == expected
 
 
+@pytest.mark.parametrize(
+    ("text", "emotion", "intensity"),
+    [
+        # base cases — no modifiers
+        ("Sizi seviyorum", "loving", 2),
+        ("Kafam karisti", "confused", 2),
+        # amplifier word lifts +1
+        ("Sizi cok seviyorum", "loving", 3),
+        # form emphasis (elongation / !! / CAPS) lifts +1 more
+        ("Siziiiiii cok seviyorum!!!", "loving", 4),
+        ("BU NE REZALET!!! Cok kotu", "angry", 5),  # base 4 +1 word +1 form -> clamp 5
+        # diminisher drops -1
+        ("Biraz kafam karisti sanirim", "confused", 1),
+        ("Galiba siparisim gecikti", "worried", 2),
+        # neutral stays 1 regardless of punctuation
+        ("Fatura bilgisi guncellemek istiyorum!!!", "neutral", 1),
+    ],
+)
+def test_intensity_scales_within_emotion(text, emotion, intensity):
+    result = _mock_emotion(text)
+    assert (result.emotion, result.intensity) == (emotion, intensity)
+
+
+def test_intensity_always_clamped_1_to_5():
+    extremes = [
+        "BIRAZ REZALET!!! cok asiri inanilmaz coooook",  # amp+dim+form together
+        "sanirim galiba biraz kafam karisti",
+    ]
+    for text in extremes:
+        result = _mock_emotion(text)
+        assert 1 <= result.intensity <= 5
+
+
 def test_every_mock_emotion_has_a_draft():
     """Each emotion the analyzer can emit must map to a dedicated mock draft."""
     from app.pipeline.emotion import _MOCK_RULES
