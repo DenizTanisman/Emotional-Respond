@@ -238,3 +238,13 @@ header h1 { font-size: 1.15rem; margin: 0; }
   font-size: 0.68rem;
   color: var(--muted);
 }
+
+.blocked-note {
+  background: #3a1d1d;
+  border: 1px solid var(--danger);
+  color: #ffb3b3;
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.85rem;
+  font-family: ui-monospace, monospace;
+}
