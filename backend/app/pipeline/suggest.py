@@ -56,6 +56,29 @@ _MOCK_DRAFTS: dict[str, str] = {
         "That's great to hear — thank you for letting us know! If anything else "
         "comes up, we're here to help."
     ),
+    "loving": (
+        "Thank you so much for the kind words — messages like yours make our "
+        "day! We're always here whenever you need us."
+    ),
+    "satisfied": (
+        "We're really glad the experience met your expectations — thank you for "
+        "taking the time to tell us. If anything else comes up, we're here."
+    ),
+    "disappointed": (
+        "I'm sorry we fell short of what you expected — that's not the "
+        "experience we aim for. I've flagged your case for review and will "
+        "follow up with you within one business day."
+    ),
+    "embarrassed": (
+        "No need to worry at all — these things happen, and you've done nothing "
+        "wrong. I've taken care of the next step on our side and will confirm "
+        "the result to you shortly."
+    ),
+    "confused": (
+        "Happy to clear this up. Here's the simplest next step from your side, "
+        "and I've noted your case so you won't need to repeat anything. If any "
+        "step is unclear, just reply here and I'll walk you through it."
+    ),
     "neutral": (
         "Thank you for reaching out. I've reviewed your request and started the "
         "next step on our side; I'll confirm the result to you shortly."
