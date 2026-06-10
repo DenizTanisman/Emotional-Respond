@@ -40,7 +40,7 @@ select = ["E", "F", "I", "B", "S", "W"]
 # S101 (assert) is fine in tests; handled per-file below.
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "S311"]  # synthetic test data, not crypto
 # random is used to GENERATE synthetic test PII, never for security material.
 "app/masking/synth.py" = ["S311"]
 "tests/golden/generate_golden.py" = ["S311"]
