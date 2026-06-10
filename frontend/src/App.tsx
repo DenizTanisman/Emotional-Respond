@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, MessageOut } from "./api";
+import { api, MessageOut, SuggestResponse } from "./api";
 
 // Two-column demo UI.
 // Left  — customer side: raw text goes in, ONLY masked text ever comes back.
@@ -20,6 +20,8 @@ export default function App() {
   const [agentInput, setAgentInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [card, setCard] = useState<SuggestResponse | null>(null);
+  const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const createdRef = useRef(false);
 
@@ -87,6 +89,51 @@ export default function App() {
       setRevealed((prev) => ({ ...prev, [m.id]: r.revealed_text }));
     } catch {
       setError("reveal failed");
+    }
+  }
+
+  async function requestSuggestion() {
+    if (!convId || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const s = await api.suggest(convId);
+      setCard(s);
+      setDraft(s.suggestion.text);
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message === "409"
+          ? "send a customer message first"
+          : "suggestion failed",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function decide(action: "approve" | "edit" | "reject") {
+    if (!convId || !card) return;
+    // approve with modified text counts as an edit — track honestly
+    const effective =
+      action === "approve" && draft.trim() !== card.suggestion.text
+        ? "edit"
+        : action;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.decide(
+        convId,
+        card.suggestion_id,
+        effective,
+        effective === "reject" ? "" : draft.trim(),
+      );
+      setCard(null);
+      setDraft("");
+      await refresh(convId);
+    } catch {
+      setError("decision failed");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -171,6 +218,40 @@ export default function App() {
               </div>
             ))}
           </div>
+
+          {card ? (
+            <div className="suggestion-card">
+              <div className="suggestion-head">
+                <span className="suggestion-title">AI suggestion</span>
+                <span className="analysis-line">
+                  {`${card.emotion.emotion}(${card.emotion.intensity}): ${card.emotion.summary}`}
+                </span>
+              </div>
+              <textarea
+                className="suggestion-text"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+              <div className="suggestion-actions">
+                <button className="approve" onClick={() => decide("approve")} disabled={busy}>
+                  Approve & send
+                </button>
+                <button className="reject" onClick={() => decide("reject")} disabled={busy}>
+                  Reject
+                </button>
+                <span className="hint">editing before approve is recorded as an edit</span>
+              </div>
+            </div>
+          ) : (
+            <button
+              className="suggest-btn"
+              onClick={requestSuggestion}
+              disabled={busy || !convId}
+            >
+              ✨ Suggest reply
+            </button>
+          )}
+
           <div className="composer">
             <textarea
               value={agentInput}

@@ -29,6 +29,12 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   return r.json() as Promise<T>;
 }
 
+export interface SuggestResponse {
+  suggestion_id: number;
+  emotion: Emotion;
+  suggestion: { text: string; blocked: boolean; block_reason: string | null };
+}
+
 export const api = {
   createConversation: () =>
     req<{ id: string }>("/conversations", { method: "POST" }),
@@ -52,4 +58,21 @@ export const api = {
     req<RevealOut>(`/conversations/${convId}/messages/${messageId}/reveal`, {
       method: "POST",
     }),
+
+  suggest: (convId: string) =>
+    req<SuggestResponse>(`/conversations/${convId}/suggest`, { method: "POST" }),
+
+  decide: (
+    convId: string,
+    suggestionId: number,
+    action: "approve" | "edit" | "reject",
+    finalText: string,
+  ) =>
+    req<{ ok: boolean; sent_message: MessageOut | null }>(
+      `/conversations/${convId}/suggestions/${suggestionId}/decision`,
+      {
+        method: "POST",
+        body: JSON.stringify({ action, final_text: finalText }),
+      },
+    ),
 };

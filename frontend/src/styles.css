@@ -163,3 +163,78 @@ header h1 { font-size: 1.15rem; margin: 0; }
   cursor: pointer;
 }
 .composer button:disabled { opacity: 0.5; cursor: default; }
+
+.suggest-btn {
+  margin-top: 0.6rem;
+  background: transparent;
+  color: var(--accent);
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.suggest-btn:hover { background: #18233a; }
+.suggest-btn:disabled { opacity: 0.5; cursor: default; }
+
+.suggestion-card {
+  margin-top: 0.6rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  background: #141b2b;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.suggestion-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.suggestion-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.suggestion-text {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  background: #11141a;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  font: inherit;
+  font-size: 0.9rem;
+}
+.suggestion-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.suggestion-actions .approve {
+  background: var(--ok);
+  color: #08130c;
+  border: none;
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.suggestion-actions .reject {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.suggestion-actions .hint {
+  font-size: 0.68rem;
+  color: var(--muted);
+}

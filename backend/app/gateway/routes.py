@@ -12,8 +12,14 @@ from fastapi import APIRouter, HTTPException, Request
 from app import db
 from app.audit.log import write_event
 from app.masking.engine import MaskingEngine
-from app.models import MessageIn, MessageOut, Role
-from app.pipeline.graph import run_emotion
+from app.models import (
+    MessageIn,
+    MessageOut,
+    Role,
+    SuggestDecision,
+    SuggestResponse,
+)
+from app.pipeline.graph import run_emotion, run_pipeline
 
 router = APIRouter()
 
@@ -82,5 +88,61 @@ def register(limiter) -> APIRouter:
     ) -> list[MessageOut]:
         _require_conversation(conversation_id)
         return db.list_messages(conversation_id)
+
+    @router.post("/conversations/{conversation_id}/suggest", status_code=201)
+    @limiter.limit("20/minute")
+    async def suggest(conversation_id: str, request: Request) -> SuggestResponse:
+        _require_conversation(conversation_id)
+        customer_msgs = [
+            m for m in db.list_messages(conversation_id) if m.role == Role.CUSTOMER
+        ]
+        if not customer_msgs:
+            raise HTTPException(status_code=409, detail="no customer message yet")
+        last = customer_msgs[-1]
+        history = [m.masked_text for m in customer_msgs[:-1]]
+        emotion, suggestion = run_pipeline(last.masked_text, history)
+        suggestion_id = db.create_suggestion(
+            conversation_id, last.id, suggestion.text
+        )
+        write_event(
+            "suggestion_created",
+            conversation_id,
+            message_id=last.id,
+            detail=f"suggestion_id={suggestion_id}",
+        )
+        return SuggestResponse(
+            suggestion_id=suggestion_id, emotion=emotion, suggestion=suggestion
+        )
+
+    @router.post(
+        "/conversations/{conversation_id}/suggestions/{suggestion_id}/decision"
+    )
+    @limiter.limit("60/minute")
+    async def decide(
+        conversation_id: str,
+        suggestion_id: int,
+        body: SuggestDecision,
+        request: Request,
+    ) -> dict[str, object]:
+        _require_conversation(conversation_id)
+        final_text = body.final_text.strip()
+        if body.action in ("approve", "edit") and not final_text:
+            raise HTTPException(status_code=422, detail="final_text required")
+        ok = db.record_decision(
+            conversation_id, suggestion_id, body.action, final_text
+        )
+        if not ok:  # unknown id or cross-conversation access (IDOR)
+            raise HTTPException(status_code=404, detail="suggestion not found")
+        write_event(
+            "suggestion_decision",
+            conversation_id,
+            detail=f"suggestion_id={suggestion_id},action={body.action}",
+        )
+        sent: MessageOut | None = None
+        if body.action in ("approve", "edit"):
+            # Outgoing rep text goes through the same masking path as always.
+            result = _masking_engine().mask(conversation_id, final_text)
+            sent = db.add_message(conversation_id, Role.AGENT, result.masked_text)
+        return {"ok": True, "sent_message": sent}
 
     return router
