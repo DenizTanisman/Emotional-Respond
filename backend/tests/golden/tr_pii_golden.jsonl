@@ -1,0 +1,60 @@
+{"text": "Merhaba, adim Selin Ozturk, TC kimlik numaram 64255503426. Siparisim hala gelmedi.", "pii": [{"type": "PERSON", "value": "Selin Ozturk"}, {"type": "TCKN", "value": "64255503426"}]}
+{"text": "Iade talebim icin IBAN bilgim: TR053805803355860821440974. Ne zaman odeme yapilir?", "pii": [{"type": "IBAN", "value": "TR053805803355860821440974"}]}
+{"text": "Telefon numaram 0548 443 68 21, lutfen beni bugun arayin.", "pii": [{"type": "PHONE", "value": "0548 443 68 21"}]}
+{"text": "4418575545326950 numarali kredi kartimdan iki kez cekim yapilmis.", "pii": [{"type": "CARD", "value": "4418575545326950"}]}
+{"text": "E-posta adresim musteri5@ornekmail.com fakat bilgilendirme maili gelmiyor.", "pii": [{"type": "EMAIL", "value": "musteri5@ornekmail.com"}]}
+{"text": "Ben Caner Polat, TCKN 27416788520, IBAN TR758717757819979053745588 - paramin iadesini istiyorum.", "pii": [{"type": "PERSON", "value": "Caner Polat"}, {"type": "TCKN", "value": "27416788520"}, {"type": "IBAN", "value": "TR758717757819979053745588"}]}
+{"text": "Ahmet Yilmaz olarak hizmetinizden sikayetciyim, cep numaram 0538 528 15 42.", "pii": [{"type": "PERSON", "value": "Ahmet Yilmaz"}, {"type": "PHONE", "value": "0538 528 15 42"}]}
+{"text": "Hesabima musteri8@ornekmail.com adresiyle giris yapamiyorum, kimlik no 30268749694.", "pii": [{"type": "EMAIL", "value": "musteri8@ornekmail.com"}, {"type": "TCKN", "value": "30268749694"}]}
+{"text": "Kartim 4208856732416885, son kullanim yaklasiyor; IBAN TR784614419801253825515671 ile iade alabilir miyim?", "pii": [{"type": "CARD", "value": "4208856732416885"}, {"type": "IBAN", "value": "TR784614419801253825515671"}]}
+{"text": "Adim Zeynep Arslan. Beni 0578 045 22 43 numarasindan arayip kullanici10@demoposta.net adresime de yazin.", "pii": [{"type": "PERSON", "value": "Zeynep Arslan"}, {"type": "PHONE", "value": "0578 045 22 43"}, {"type": "EMAIL", "value": "kullanici10@demoposta.net"}]}
+{"text": "Faturami 97123242820 kimlik numarama tanimli musteri11@ornekmail.com adresine gonderir misiniz?", "pii": [{"type": "TCKN", "value": "97123242820"}, {"type": "EMAIL", "value": "musteri11@ornekmail.com"}]}
+{"text": "Siparis numaram yok ama TCKN 85443114842 ve telefon 0512 059 81 81 ile bulabilirsiniz.", "pii": [{"type": "TCKN", "value": "85443114842"}, {"type": "PHONE", "value": "0512 059 81 81"}]}
+{"text": "Banka hesabim TR100569029551008292209834, kartim 4447030892553884. Yanlis urun geldi, iade istiyorum.", "pii": [{"type": "IBAN", "value": "TR100569029551008292209834"}, {"type": "CARD", "value": "4447030892553884"}]}
+{"text": "Merhaba Fatma Sahin ben, test14@sahteadres.org hesabima kampanya tanimlanmadi.", "pii": [{"type": "PERSON", "value": "Fatma Sahin"}, {"type": "EMAIL", "value": "test14@sahteadres.org"}]}
+{"text": "Lutfen acil donus yapin: 0593 214 08 14. Magduriyetim suruyor.", "pii": [{"type": "PHONE", "value": "0593 214 08 14"}]}
+{"text": "Merhaba, adim Burak Aydin, TC kimlik numaram 66785142694. Siparisim hala gelmedi.", "pii": [{"type": "PERSON", "value": "Burak Aydin"}, {"type": "TCKN", "value": "66785142694"}]}
+{"text": "Iade talebim icin IBAN bilgim: TR709674546230407814619781. Ne zaman odeme yapilir?", "pii": [{"type": "IBAN", "value": "TR709674546230407814619781"}]}
+{"text": "Telefon numaram 0569 600 45 04, lutfen beni bugun arayin.", "pii": [{"type": "PHONE", "value": "0569 600 45 04"}]}
+{"text": "4390635490869685 numarali kredi kartimdan iki kez cekim yapilmis.", "pii": [{"type": "CARD", "value": "4390635490869685"}]}
+{"text": "E-posta adresim musteri20@ornekmail.com fakat bilgilendirme maili gelmiyor.", "pii": [{"type": "EMAIL", "value": "musteri20@ornekmail.com"}]}
+{"text": "Ben Ayse Kaya, TCKN 33359536210, IBAN TR758270604618293104372330 - paramin iadesini istiyorum.", "pii": [{"type": "PERSON", "value": "Ayse Kaya"}, {"type": "TCKN", "value": "33359536210"}, {"type": "IBAN", "value": "TR758270604618293104372330"}]}
+{"text": "Derya Kurt olarak hizmetinizden sikayetciyim, cep numaram 0530 828 76 23.", "pii": [{"type": "PERSON", "value": "Derya Kurt"}, {"type": "PHONE", "value": "0530 828 76 23"}]}
+{"text": "Hesabima musteri23@ornekmail.com adresiyle giris yapamiyorum, kimlik no 16807489542.", "pii": [{"type": "EMAIL", "value": "musteri23@ornekmail.com"}, {"type": "TCKN", "value": "16807489542"}]}
+{"text": "Kartim 4204477680020373, son kullanim yaklasiyor; IBAN TR284745472749303625564117 ile iade alabilir miyim?", "pii": [{"type": "CARD", "value": "4204477680020373"}, {"type": "IBAN", "value": "TR284745472749303625564117"}]}
+{"text": "Adim Emre Dogan. Beni 0500 676 94 77 numarasindan arayip test25@sahteadres.org adresime de yazin.", "pii": [{"type": "PERSON", "value": "Emre Dogan"}, {"type": "PHONE", "value": "0500 676 94 77"}, {"type": "EMAIL", "value": "test25@sahteadres.org"}]}
+{"text": "Faturami 36068894756 kimlik numarama tanimli test26@sahteadres.org adresine gonderir misiniz?", "pii": [{"type": "TCKN", "value": "36068894756"}, {"type": "EMAIL", "value": "test26@sahteadres.org"}]}
+{"text": "Siparis numaram yok ama TCKN 54643111364 ve telefon 0593 833 71 02 ile bulabilirsiniz.", "pii": [{"type": "TCKN", "value": "54643111364"}, {"type": "PHONE", "value": "0593 833 71 02"}]}
+{"text": "Banka hesabim TR627243723189890766145264, kartim 4462768391006181. Yanlis urun geldi, iade istiyorum.", "pii": [{"type": "IBAN", "value": "TR627243723189890766145264"}, {"type": "CARD", "value": "4462768391006181"}]}
+{"text": "Merhaba Ahmet Yilmaz ben, test29@sahteadres.org hesabima kampanya tanimlanmadi.", "pii": [{"type": "PERSON", "value": "Ahmet Yilmaz"}, {"type": "EMAIL", "value": "test29@sahteadres.org"}]}
+{"text": "Lutfen acil donus yapin: 0591 406 89 42. Magduriyetim suruyor.", "pii": [{"type": "PHONE", "value": "0591 406 89 42"}]}
+{"text": "Merhaba, adim Selin Ozturk, TC kimlik numaram 82962343760. Siparisim hala gelmedi.", "pii": [{"type": "PERSON", "value": "Selin Ozturk"}, {"type": "TCKN", "value": "82962343760"}]}
+{"text": "Iade talebim icin IBAN bilgim: TR605729342428084907985122. Ne zaman odeme yapilir?", "pii": [{"type": "IBAN", "value": "TR605729342428084907985122"}]}
+{"text": "Telefon numaram 0517 686 53 27, lutfen beni bugun arayin.", "pii": [{"type": "PHONE", "value": "0517 686 53 27"}]}
+{"text": "4124538313694913 numarali kredi kartimdan iki kez cekim yapilmis.", "pii": [{"type": "CARD", "value": "4124538313694913"}]}
+{"text": "E-posta adresim musteri35@ornekmail.com fakat bilgilendirme maili gelmiyor.", "pii": [{"type": "EMAIL", "value": "musteri35@ornekmail.com"}]}
+{"text": "Ben Derya Kurt, TCKN 30703353240, IBAN TR639683456077193204728563 - paramin iadesini istiyorum.", "pii": [{"type": "PERSON", "value": "Derya Kurt"}, {"type": "TCKN", "value": "30703353240"}, {"type": "IBAN", "value": "TR639683456077193204728563"}]}
+{"text": "Ahmet Yilmaz olarak hizmetinizden sikayetciyim, cep numaram 0532 810 39 25.", "pii": [{"type": "PERSON", "value": "Ahmet Yilmaz"}, {"type": "PHONE", "value": "0532 810 39 25"}]}
+{"text": "Hesabima musteri38@ornekmail.com adresiyle giris yapamiyorum, kimlik no 59425636448.", "pii": [{"type": "EMAIL", "value": "musteri38@ornekmail.com"}, {"type": "TCKN", "value": "59425636448"}]}
+{"text": "Kartim 4689925515237467, son kullanim yaklasiyor; IBAN TR501166236817719845702742 ile iade alabilir miyim?", "pii": [{"type": "CARD", "value": "4689925515237467"}, {"type": "IBAN", "value": "TR501166236817719845702742"}]}
+{"text": "Adim Caner Polat. Beni 0586 467 06 67 numarasindan arayip test40@sahteadres.org adresime de yazin.", "pii": [{"type": "PERSON", "value": "Caner Polat"}, {"type": "PHONE", "value": "0586 467 06 67"}, {"type": "EMAIL", "value": "test40@sahteadres.org"}]}
+{"text": "Faturami 72170517954 kimlik numarama tanimli musteri41@ornekmail.com adresine gonderir misiniz?", "pii": [{"type": "TCKN", "value": "72170517954"}, {"type": "EMAIL", "value": "musteri41@ornekmail.com"}]}
+{"text": "Siparis numaram yok ama TCKN 24064603274 ve telefon 0582 628 98 86 ile bulabilirsiniz.", "pii": [{"type": "TCKN", "value": "24064603274"}, {"type": "PHONE", "value": "0582 628 98 86"}]}
+{"text": "Banka hesabim TR571210047384968071141633, kartim 4927708038844627. Yanlis urun geldi, iade istiyorum.", "pii": [{"type": "IBAN", "value": "TR571210047384968071141633"}, {"type": "CARD", "value": "4927708038844627"}]}
+{"text": "Merhaba Caner Polat ben, test44@sahteadres.org hesabima kampanya tanimlanmadi.", "pii": [{"type": "PERSON", "value": "Caner Polat"}, {"type": "EMAIL", "value": "test44@sahteadres.org"}]}
+{"text": "Lutfen acil donus yapin: 0569 755 89 92. Magduriyetim suruyor.", "pii": [{"type": "PHONE", "value": "0569 755 89 92"}]}
+{"text": "Merhaba, adim Onur Bulut, TC kimlik numaram 99532090276. Siparisim hala gelmedi.", "pii": [{"type": "PERSON", "value": "Onur Bulut"}, {"type": "TCKN", "value": "99532090276"}]}
+{"text": "Iade talebim icin IBAN bilgim: TR931265036353262562568019. Ne zaman odeme yapilir?", "pii": [{"type": "IBAN", "value": "TR931265036353262562568019"}]}
+{"text": "Telefon numaram 0514 801 81 44, lutfen beni bugun arayin.", "pii": [{"type": "PHONE", "value": "0514 801 81 44"}]}
+{"text": "4473212315457367 numarali kredi kartimdan iki kez cekim yapilmis.", "pii": [{"type": "CARD", "value": "4473212315457367"}]}
+{"text": "E-posta adresim musteri50@ornekmail.com fakat bilgilendirme maili gelmiyor.", "pii": [{"type": "EMAIL", "value": "musteri50@ornekmail.com"}]}
+{"text": "Ben Mustafa Celik, TCKN 58738803912, IBAN TR066399197625237690017137 - paramin iadesini istiyorum.", "pii": [{"type": "PERSON", "value": "Mustafa Celik"}, {"type": "TCKN", "value": "58738803912"}, {"type": "IBAN", "value": "TR066399197625237690017137"}]}
+{"text": "Mehmet Demir olarak hizmetinizden sikayetciyim, cep numaram 0524 076 05 57.", "pii": [{"type": "PERSON", "value": "Mehmet Demir"}, {"type": "PHONE", "value": "0524 076 05 57"}]}
+{"text": "Hesabima musteri53@ornekmail.com adresiyle giris yapamiyorum, kimlik no 22491359566.", "pii": [{"type": "EMAIL", "value": "musteri53@ornekmail.com"}, {"type": "TCKN", "value": "22491359566"}]}
+{"text": "Kartim 4003624176609754, son kullanim yaklasiyor; IBAN TR385478548087773106932649 ile iade alabilir miyim?", "pii": [{"type": "CARD", "value": "4003624176609754"}, {"type": "IBAN", "value": "TR385478548087773106932649"}]}
+{"text": "Adim Derya Kurt. Beni 0569 201 66 51 numarasindan arayip musteri55@ornekmail.com adresime de yazin.", "pii": [{"type": "PERSON", "value": "Derya Kurt"}, {"type": "PHONE", "value": "0569 201 66 51"}, {"type": "EMAIL", "value": "musteri55@ornekmail.com"}]}
+{"text": "Faturami 98898629694 kimlik numarama tanimli kullanici56@demoposta.net adresine gonderir misiniz?", "pii": [{"type": "TCKN", "value": "98898629694"}, {"type": "EMAIL", "value": "kullanici56@demoposta.net"}]}
+{"text": "Siparis numaram yok ama TCKN 46336313100 ve telefon 0531 133 79 92 ile bulabilirsiniz.", "pii": [{"type": "TCKN", "value": "46336313100"}, {"type": "PHONE", "value": "0531 133 79 92"}]}
+{"text": "Banka hesabim TR034870579236839002964366, kartim 4187317284915993. Yanlis urun geldi, iade istiyorum.", "pii": [{"type": "IBAN", "value": "TR034870579236839002964366"}, {"type": "CARD", "value": "4187317284915993"}]}
+{"text": "Merhaba Zeynep Arslan ben, musteri59@ornekmail.com hesabima kampanya tanimlanmadi.", "pii": [{"type": "PERSON", "value": "Zeynep Arslan"}, {"type": "EMAIL", "value": "musteri59@ornekmail.com"}]}
+{"text": "Lutfen acil donus yapin: 0514 434 23 04. Magduriyetim suruyor.", "pii": [{"type": "PHONE", "value": "0514 434 23 04"}]}
