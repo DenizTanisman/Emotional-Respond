@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 
 from pydantic import ValidationError
 
@@ -76,10 +77,39 @@ _MOCK_RULES: list[tuple[tuple[str, ...], str, int, str]] = [
 ]
 
 
+# Intensity modifiers: deterministic cues that scale the base intensity of the
+# matched emotion within 1..5. Each cue category counts once.
+_AMPLIFIER_WORDS = (
+    "cok", "asiri", "inanilmaz", "gercekten", "resmen", "kesinlikle",
+    "fazlasiyla", "son derece",
+)
+_DIMINISHER_WORDS = ("biraz", "sanirim", "galiba", "sadece", "olabilir", "azicik")
+_ELONGATION = re.compile(r"(\w)\1{2,}")  # "cooook", "Siziiiiii"
+_CAPS_WORD = re.compile(r"\b[A-ZÇĞİÖŞÜ]{3,}\b")  # shouting: "REZALET"
+
+
+def _intensity_modifier(masked_text: str, folded: str) -> int:
+    """-1..+2 adjustment from how the message is written, not what it says."""
+    modifier = 0
+    if any(w in folded for w in _AMPLIFIER_WORDS):
+        modifier += 1
+    # emphasis through form: multiple '!', letter elongation, or shouting caps
+    if (
+        masked_text.count("!") >= 2
+        or _ELONGATION.search(folded)
+        or _CAPS_WORD.search(masked_text)
+    ):
+        modifier += 1
+    if any(w in folded for w in _DIMINISHER_WORDS):
+        modifier -= 1
+    return modifier
+
+
 def _mock_emotion(masked_text: str) -> Emotion:
     folded = _normalize(masked_text)
-    for keywords, emotion, intensity, summary in _MOCK_RULES:
+    for keywords, emotion, base_intensity, summary in _MOCK_RULES:
         if any(k in folded for k in keywords):
+            intensity = max(1, min(5, base_intensity + _intensity_modifier(masked_text, folded)))
             return Emotion(emotion=emotion, intensity=intensity, summary=summary)
     return Emotion(emotion="neutral", intensity=1, summary="no strong emotion detected")
 
