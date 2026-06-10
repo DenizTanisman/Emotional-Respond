@@ -1,11 +1,18 @@
 // Thin typed client for the backend. All paths go through the Vite /api proxy.
 
+export interface Emotion {
+  emotion: string;
+  intensity: number;
+  summary: string;
+}
+
 export interface MessageOut {
   id: number;
   conversation_id: string;
   role: "customer" | "agent";
   masked_text: string;
   created_at: string;
+  analysis: Emotion | null;
 }
 
 export interface RevealOut {

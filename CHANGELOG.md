@@ -42,3 +42,16 @@ This project adheres to Semantic Versioning.
   body params (422) — removed from route modules, caught by new gateway tests.
 - Tests: 24 green (incl. 9 gateway/API tests); ruff, semgrep, secret scan clean;
   live end-to-end smoke verified (mask → store → transcript → audited reveal).
+
+### Phase 3 — Emotion Analyzer
+- LangGraph state machine (`app/pipeline/graph.py`): `analyze_emotion` node over
+  masked text + last 5 masked turns; strict `Emotion` Pydantic output.
+- LiteLLM route with JSON-only instruction; schema violation → one retry with
+  error feedback → `{neutral, 1, "analysis unavailable"}` fallback. Never crashes
+  the pipeline. MOCK_MODE: deterministic Turkish keyword rules.
+- Prompt-injection posture in the LLM layer: instruction-hierarchy preamble +
+  `<untrusted_customer_input>` wrapping for ALL customer-derived content.
+- Analyses persisted per message (`message_analyses`, green zone); `MessageOut`
+  gains optional `analysis`; UI renders `angry(4): …` under customer messages.
+- Tests: 37 green (13 new — mock determinism, retry/fallback paths, graph wiring,
+  injection wrapper); ruff/semgrep/secret-scan clean.
