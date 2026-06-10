@@ -82,6 +82,7 @@ class Suggestion(BaseModel):
 
 
 class SuggestResponse(BaseModel):
+    suggestion_id: int
     emotion: Emotion
     suggestion: Suggestion
 

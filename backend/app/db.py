@@ -56,6 +56,25 @@ class MessageAnalysis(Base):
     summary: Mapped[str] = mapped_column(String(240))
 
 
+class SuggestionRecord(Base):
+    """One LLM draft + what the representative did with it (green zone)."""
+
+    __tablename__ = "suggestions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conversation_id: Mapped[str] = mapped_column(
+        ForeignKey("conversations.id"), index=True
+    )
+    message_id: Mapped[int] = mapped_column(ForeignKey("messages.id"))
+    suggestion_text: Mapped[str] = mapped_column(Text)
+    action: Mapped[str] = mapped_column(String(16), default="pending")
+    final_text: Mapped[str] = mapped_column(Text, default="")
+    edit_distance: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[str] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 @lru_cache
 def get_engine():
     engine = create_engine(get_settings().app_db_url, future=True)
@@ -129,6 +148,54 @@ def list_messages(conversation_id: str) -> list[MessageOut]:
             .order_by(Message.id)
         ).all()
         return [_to_out(m, _analysis_for(session, m.id)) for m in rows]
+
+
+def create_suggestion(
+    conversation_id: str, message_id: int, suggestion_text: str
+) -> int:
+    with Session(get_engine()) as session:
+        rec = SuggestionRecord(
+            conversation_id=conversation_id,
+            message_id=message_id,
+            suggestion_text=suggestion_text,
+        )
+        session.add(rec)
+        session.commit()
+        session.refresh(rec)
+        return rec.id
+
+
+def record_decision(
+    conversation_id: str, suggestion_id: int, action: str, final_text: str
+) -> bool:
+    """Store the rep's decision. Returns False if the suggestion doesn't belong
+    to this conversation (IDOR) or doesn't exist."""
+    with Session(get_engine()) as session:
+        rec = session.get(SuggestionRecord, suggestion_id)
+        if rec is None or rec.conversation_id != conversation_id:
+            return False
+        rec.action = action
+        rec.final_text = final_text
+        rec.edit_distance = (
+            _levenshtein(rec.suggestion_text, final_text) if final_text else 0
+        )
+        session.commit()
+        return True
+
+
+def _levenshtein(a: str, b: str) -> int:
+    """Plain DP edit distance — small strings, no dependency needed."""
+    if a == b:
+        return 0
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, start=1):
+        cur = [i]
+        for j, cb in enumerate(b, start=1):
+            cur.append(
+                min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb))
+            )
+        prev = cur
+    return prev[-1]
 
 
 def _to_out(msg: Message, analysis: Emotion | None = None) -> MessageOut:

@@ -55,3 +55,18 @@ This project adheres to Semantic Versioning.
   gains optional `analysis`; UI renders `angry(4): …` under customer messages.
 - Tests: 37 green (13 new — mock determinism, retry/fallback paths, graph wiring,
   injection wrapper); ruff/semgrep/secret-scan clean.
+
+### Phase 4 — Second Brain + Response Suggester
+- Wiki authored (`brain/`): persona w/ hard limits, intensity-keyed tone rules,
+  refund + escalation policies with explicit RED LINES (no amounts, no premature
+  promises), angry-customer de-escalation playbook, 6 few-shot examples, index, log.
+- `brain/loader.py`: wiki → compiled system prompt, mtime-cached, read-only (R4).
+- Full LangGraph shape: `analyze_emotion → load_brain → compose → llm_call →
+  guards(placeholder) → END`; suggester drafts exactly one reply; deterministic
+  emotion-keyed drafts in MOCK_MODE; safe fallback draft on LLM failure.
+- `POST /conversations/{id}/suggest` + `POST .../suggestions/{sid}/decision`
+  (approve/edit/reject; approve-with-changes auto-recorded as edit). Decisions
+  stored with `final_text` + Levenshtein `edit_distance`; approved/edited text is
+  masked and lands in the transcript as an agent message; everything audited.
+- UI: suggestion card (emotion line + editable draft + Approve/Reject).
+- Tests: 42 green; ruff/semgrep/secret-scan clean.
