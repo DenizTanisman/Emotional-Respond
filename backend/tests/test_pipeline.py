@@ -25,14 +25,30 @@ def test_mock_mode_is_deterministic():
     ("text", "expected"),
     [
         ("Bu ne rezalet, sikayet ediyorum!", "angry"),
+        ("Bu ne rezalet, şikayet ediyorum!", "angry"),  # diacritics fold
         ("Iade param nerede?", "frustrated"),
         ("Siparisim hala gelmedi", "worried"),
         ("Tesekkur ederim, harika hizmet", "happy"),
+        ("Sizi çok seviyorum, bayıldım!", "loving"),
+        ("Ürünü çok beğendim, memnunum", "satisfied"),
+        ("Açıkçası hayal kırıklığı yaşadım", "disappointed"),
+        ("Çok utandım, kusura bakmayın", "embarrassed"),
+        ("Kafam karıştı, nasıl yapacağım bilmiyorum", "confused"),
         ("Fatura bilgisi guncellemek istiyorum", "neutral"),
     ],
 )
 def test_mock_keyword_table(text, expected):
     assert _mock_emotion(text).emotion == expected
+
+
+def test_every_mock_emotion_has_a_draft():
+    """Each emotion the analyzer can emit must map to a dedicated mock draft."""
+    from app.pipeline.emotion import _MOCK_RULES
+    from app.pipeline.suggest import _MOCK_DRAFTS
+
+    emitted = {rule[1] for rule in _MOCK_RULES} | {"neutral"}
+    missing = emitted - set(_MOCK_DRAFTS)
+    assert not missing, f"emotions without a draft template: {missing}"
 
 
 def test_graph_runs_emotion_node():

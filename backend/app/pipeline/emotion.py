@@ -33,28 +33,53 @@ _SYSTEM = (
     ' sentence>"}. No markdown, no extra keys, no prose.'
 )
 
+# Turkish diacritic folding so "şikayet" and "sikayet" both match. Keywords
+# below are written in folded (ASCII) form.
+_TR_FOLD = str.maketrans("çğıöşüâî", "cgiosuai")
+
+
+def _normalize(text: str) -> str:
+    return text.lower().translate(_TR_FOLD)
+
+
 # MOCK_MODE keyword table (Turkish customer-service domain), checked in order —
 # first hit wins, so put the strongest signals first. Deterministic by design.
+# Live mode (MOCK_MODE=false) is NOT limited to this palette: the LLM may
+# return any single-word emotion; tone rules key off intensity, not the label.
 _MOCK_RULES: list[tuple[tuple[str, ...], str, int, str]] = [
-    (("rezalet", "berbat", "sikayet", "şikayet", "kabul edilemez", "bıktım", "biktim"),
+    (("rezalet", "berbat", "sikayet", "kabul edilemez", "biktim", "igrenc",
+      "dava", "avukat"),
      "angry", 4, "customer is very frustrated with the service"),
-    (("sinirli", "öfke", "ofke", "kızgın", "kizgin", "saçmalık", "sacmalik"),
+    (("sinirli", "ofke", "kizgin", "sacmalik", "yeter artik"),
      "angry", 3, "customer expresses anger about the issue"),
-    (("iade", "para", "ücret", "ucret", "geri ödeme", "geri odeme"),
+    (("hayal kirikligi", "uzuldum", "uzgunum", "beklemezdim", "yazik"),
+     "disappointed", 3, "customer is disappointed with the experience"),
+    (("iade", "para", "ucret", "geri odeme"),
      "frustrated", 3, "customer could not get a refund or payment back"),
-    (("gelmedi", "ulaşmadı", "ulasmadi", "kayıp", "kayip", "gecikti", "hala"),
+    (("gelmedi", "ulasmadi", "kayip", "gecikti", "hala", "endise", "korkuyorum"),
      "worried", 3, "customer is worried about a late or missing order"),
-    (("acil", "hemen", "bugün", "bugun", "şimdi", "simdi"),
+    (("acil", "hemen", "bugun", "simdi", "bekleyemem"),
      "impatient", 3, "customer wants an urgent resolution"),
-    (("teşekkür", "tesekkur", "harika", "memnun", "sağolun", "sagolun"),
+    (("seviyorum", "bayildim", "harikasiniz", "muhtesemsiniz", "asigim",
+      "cok tatlisiniz"),
+     "loving", 2, "customer expresses affection for the brand or service"),
+    (("memnunum", "memnun kaldim", "cok iyi", "begendim"),
+     "satisfied", 2, "customer is pleased with the product or service"),
+    (("tesekkur", "harika", "memnun", "sagolun", "super", "mukemmel",
+      "minnettarim"),
      "happy", 2, "customer is satisfied and thankful"),
+    (("utandim", "utaniyorum", "mahcubum", "mahcup oldum", "kusura bakmayin"),
+     "embarrassed", 2, "customer feels embarrassed about the situation"),
+    (("anlamadim", "kafam karisti", "emin degilim", "nasil yapacagim",
+      "anlayamadim"),
+     "confused", 2, "customer is confused and needs guidance"),
 ]
 
 
 def _mock_emotion(masked_text: str) -> Emotion:
-    lowered = masked_text.lower()
+    folded = _normalize(masked_text)
     for keywords, emotion, intensity, summary in _MOCK_RULES:
-        if any(k in lowered for k in keywords):
+        if any(k in folded for k in keywords):
             return Emotion(emotion=emotion, intensity=intensity, summary=summary)
     return Emotion(emotion="neutral", intensity=1, summary="no strong emotion detected")
 
