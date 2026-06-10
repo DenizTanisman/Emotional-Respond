@@ -21,8 +21,12 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const createdRef = useRef(false);
 
   useEffect(() => {
+    // StrictMode mounts effects twice in dev — guard so we create ONE conversation.
+    if (createdRef.current) return;
+    createdRef.current = true;
     api
       .createConversation()
       .then((c) => setConvId(c.id))
