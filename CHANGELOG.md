@@ -4,7 +4,16 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project adheres to Semantic Versioning.
 
-## [Unreleased]
+## [0.1.0] — 2026-06-10
+
+First complete demo release: full mask → emotion → suggest → human-approval
+flow in MOCK_MODE (zero API keys), 70 tests green, all four TEST DURAĞI gates
+human-approved. Highlights below, by phase.
+
+### Phase 6 — OPERATIONS (handoff)
+- README finalized (portfolio quality: what/why/run/live-mode/test).
+- PROJECT_REPORT finalized: full §0.5 controls checklist (all ✅), architecture
+  recap, self-test script, known limitations, prod upgrade path.
 
 ### Phase 0 — INCEPTION (skeleton & guardrails)
 - Initialized git repo with security-first `.gitignore` (env, dbs, keys excluded).

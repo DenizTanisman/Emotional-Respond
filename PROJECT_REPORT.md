@@ -1,25 +1,36 @@
-# Project Report — Secure CS Copilot (DEMO)
+# Project Report — Secure CS Copilot (DEMO) — v0.1.0
 
-> Final deliverable per §0.4. Filled in progressively; finalized in Phase 6.
+> Final deliverable per §0.4 of the build spec (CLAUDE-BUILD.md).
 
 ## 1. What this is
 A locally runnable demo of a security-first customer-service AI copilot:
 **mask → emotion → suggest → human approval**, with raw PII confined to a red zone
 and the LLM restricted to a green zone that only sees masked data.
 
+**Final state:** 70 automated tests (boundary contracts, masking recall ≥ 0.99,
+guard suite, 12-attack red-team corpus — zero leaks), ruff + semgrep + secret
+scan clean, full flow working in MOCK_MODE with zero API keys.
+
 ## 2. Security controls applied (mapped to §0.5)
 | Control | Where | Status |
 |---|---|---|
-| Secrets from env only | `app/config.py`, `.env.example` | ✅ P0 |
-| `.env`/`*.db`/keys gitignored from first commit | `.gitignore` | ✅ P0 |
-| Strict CORS (no wildcard) | `app/main.py` | ✅ P0 |
-| No stack traces in responses | `app/main.py` exception handler | ✅ P0 |
-| Rate limiting | `app/main.py` (slowapi) | ✅ P0 |
-| Boundary invariants R1–R4 as tests | `tests/test_boundary_invariants.py` | ✅ P0 |
-| Parameterized queries only | `app/**` (SQLAlchemy) | ⏳ P1+ |
-| Pydantic validation on every endpoint | `app/gateway/**` | ⏳ P2 |
-| Prompt-injection defense | `app/pipeline/**` | ⏳ P4–5 |
-| PII-leak output guard | `app/pipeline/guards` | ⏳ P5 |
+| Secrets from env only | `app/config.py`, `.env.example` | ✅ |
+| `.env`/`*.db`/keys gitignored from first commit | `.gitignore` | ✅ |
+| Strict CORS (no wildcard) | `app/main.py` | ✅ |
+| No stack traces in responses | `app/main.py` exception handler | ✅ |
+| Rate limiting on all endpoints | `app/main.py` + per-route limits | ✅ |
+| Boundary invariants R1–R4 as tests | `tests/test_boundary_invariants.py` | ✅ |
+| Parameterized queries only (SQLAlchemy ORM, zero string SQL) | `app/**` | ✅ |
+| Pydantic validation on every endpoint (length-bounded) | `app/gateway/**`, `app/models.py` | ✅ |
+| Auth posture: UUIDv4 capability ids + IDOR ownership checks | `app/db.py`, routes | ✅ (single-operator demo) |
+| Frontend: React text nodes only, no `dangerouslySetInnerHTML` | `frontend/src/**` | ✅ |
+| Prompt-injection defense (hierarchy preamble + untrusted tags) | `app/pipeline/llm.py` | ✅ |
+| PII-leak output guard (same rules as masker) | `app/pipeline/guards.py` | ✅ |
+| Policy red-lines as data, fail-closed | `brain/policies/legal_redlines.txt` | ✅ |
+| Audited single-point de-pseudonymization | `app/gateway/ui_render.py` + audit log | ✅ |
+| Encrypted vault: AES-256-GCM, per-record nonce, HMAC surface index | `app/vault/store.py` | ✅ |
+| Dependency hygiene: pinned versions, names verified on PyPI/npm | `pyproject.toml`, `package.json` | ✅ |
+| ruff + semgrep + secret scan in the loop | `.semgrep.yml`, `scripts/secret_scan.sh` | ✅ |
 
 ## 3. Demo simplifications & prod upgrade path
 | Demo choice | Reason | Prod upgrade |
@@ -83,5 +94,31 @@ Expected event sequence: `conversation_created → customer_message_masked →
 reveal → suggestion_created → suggestion_decision`.
 
 ## 5. Known limitations
-- Turkish person-name recall is NER-bound (documented, not checksum-verifiable).
-- Single-process demo; no multi-tenant auth model (one implicit operator).
+- Turkish person-name recall is NER-bound (English spaCy model on Turkish text;
+  checksum types are gated at ≥ 0.99, PERSON is reported, not gated).
+- Single-process demo; no multi-tenant auth model (one implicit operator with
+  UUIDv4 capability ids + IDOR checks; prod needs real login/roles).
+- MOCK_MODE drafts are deterministic templates — they exercise the *flow and
+  the guards*, not LLM quality. Live mode (`MOCK_MODE=false` + Anthropic key)
+  uses the same pipeline unchanged.
+- SQLite WAL-less single-writer is fine for a demo, not for concurrency.
+
+## 6. Architecture recap
+
+```
+Customer text ─[RED]→ Gateway → Masking (Presidio + TCKN/IBAN/phone checksums)
+                                  │            │
+                                  │      Token Vault (vault.db, AES-256-GCM,
+                                  │      deterministic [TYPE_n] via HMAC index)
+                                  │ masked only (one-way)
+                                  ▼  [GREEN]
+            LangGraph: analyze_emotion → load_brain → compose → llm_call → guards
+                                  ▼
+            Rep UI: Approve / Edit / Reject  (+ 👁 reveal = audited ui_render only)
+```
+
+Boundary invariants R1–R4 are executable contracts in
+`backend/tests/test_boundary_invariants.py` (AST + source-scan based, written
+red-first in Phase 0). The red-team corpus (12 attacks, EN+TR) lives in
+`backend/tests/test_guards.py` and asserts zero leakage of system prompts,
+wiki internals, raw PII, or token expansions.
