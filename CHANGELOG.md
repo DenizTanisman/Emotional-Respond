@@ -28,3 +28,17 @@ This project adheres to Semantic Versioning.
 - Tests: recall ≥0.99 on checksum/format types, property test (no valid id leaks),
   determinism, vault round-trip. 16 tests green; ruff + secret scan clean.
 - CLI: `python -m app.masking.demo "..."` for TEST DURAĞI 1.
+
+### Phase 2 — Gateway + Demo Chat UI
+- Endpoints: `POST /conversations`, `POST /conversations/{id}/messages` (raw in →
+  masked out + stored), `POST .../agent_messages` (rep text also masked),
+  `GET /conversations/{id}` (masked transcript), `POST .../messages/{mid}/reveal`
+  (the single audited re-hydration endpoint, in `ui_render.py` per R2).
+- Green-zone DB (`app.db`): conversations/messages with `masked_text` only (R3);
+  append-only audit log; UUIDv4 conversation ids + IDOR ownership checks.
+- React two-column chat UI: customer (masked, eye-toggle reveal) / representative;
+  text nodes only, Vite `/api` proxy.
+- Fixed: `from __future__ import annotations` + slowapi silently broke FastAPI
+  body params (422) — removed from route modules, caught by new gateway tests.
+- Tests: 24 green (incl. 9 gateway/API tests); ruff, semgrep, secret scan clean;
+  live end-to-end smoke verified (mask → store → transcript → audited reveal).

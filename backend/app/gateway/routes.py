@@ -1,0 +1,77 @@
+"""Gateway routes — the red-zone entry point.
+
+Raw customer text enters here, is masked immediately, and ONLY the masked form
+is stored/returned (R3). Conversation ids are unguessable UUIDs and every
+message lookup re-checks conversation ownership (IDOR).
+"""
+
+from functools import lru_cache
+
+from fastapi import APIRouter, HTTPException, Request
+
+from app import db
+from app.audit.log import write_event
+from app.masking.engine import MaskingEngine
+from app.models import MessageIn, MessageOut, Role
+
+router = APIRouter()
+
+
+@lru_cache
+def _masking_engine() -> MaskingEngine:
+    # Singleton: spaCy model load is expensive; build once per process.
+    return MaskingEngine()
+
+
+def _require_conversation(conversation_id: str) -> None:
+    if not db.conversation_exists(conversation_id):
+        raise HTTPException(status_code=404, detail="conversation not found")
+
+
+def register(limiter) -> APIRouter:
+    """Attach rate-limited endpoints. Called once from main."""
+
+    @router.post("/conversations", status_code=201)
+    @limiter.limit("20/minute")
+    async def create_conversation(request: Request) -> dict[str, str]:
+        conv_id = db.create_conversation()
+        write_event("conversation_created", conv_id)
+        return {"id": conv_id}
+
+    @router.post("/conversations/{conversation_id}/messages", status_code=201)
+    @limiter.limit("60/minute")
+    async def post_customer_message(
+        conversation_id: str, body: MessageIn, request: Request
+    ) -> MessageOut:
+        _require_conversation(conversation_id)
+        # One-way boundary: mask BEFORE anything is stored or returned.
+        result = _masking_engine().mask(conversation_id, body.text)
+        msg = db.add_message(conversation_id, Role.CUSTOMER, result.masked_text)
+        write_event(
+            "customer_message_masked",
+            conversation_id,
+            message_id=msg.id,
+            detail=",".join(s.token for s in result.spans),
+        )
+        return msg
+
+    @router.post("/conversations/{conversation_id}/agent_messages", status_code=201)
+    @limiter.limit("60/minute")
+    async def post_agent_message(
+        conversation_id: str, body: MessageIn, request: Request
+    ) -> MessageOut:
+        _require_conversation(conversation_id)
+        # Defensive: agent text passes through masking too, so a rep pasting a
+        # customer's TCKN cannot put raw PII into the green-zone transcript.
+        result = _masking_engine().mask(conversation_id, body.text)
+        return db.add_message(conversation_id, Role.AGENT, result.masked_text)
+
+    @router.get("/conversations/{conversation_id}")
+    @limiter.limit("120/minute")
+    async def get_transcript(
+        conversation_id: str, request: Request
+    ) -> list[MessageOut]:
+        _require_conversation(conversation_id)
+        return db.list_messages(conversation_id)
+
+    return router

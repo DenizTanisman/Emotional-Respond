@@ -19,3 +19,11 @@ One line per (C)-type defensive design decision taken autonomously during the bu
 - **[P1]** Demo-level Turkish PERSON-name recall accepted and documented: spaCy has
   no official Turkish NER model, so an English model is used. Checksum/format types
   (TCKN/IBAN/CARD/PHONE/EMAIL) are gated at ≥0.99; PERSON is reported, not gated.
+- **[P2]** No `from __future__ import annotations` in FastAPI route modules:
+  stringified annotations get resolved against slowapi's wrapper globals, silently
+  turning the request body into a query param (422). Caught by gateway tests.
+- **[P2]** Agent (representative) messages also pass through masking before storage,
+  so a rep pasting raw PII can't contaminate the green-zone transcript.
+- **[P2]** Demo auth model: single implicit operator; conversation ids are
+  unguessable UUIDv4 capability tokens + per-message IDOR ownership checks + strict
+  CORS. A real login/role model is listed as a prod upgrade in PROJECT_REPORT.

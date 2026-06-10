@@ -5,8 +5,6 @@ Phase 0: only a health endpoint. Routes are added per phase. Security posture
 routers.
 """
 
-from __future__ import annotations
-
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -15,6 +13,8 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from app.config import get_settings
+from app.gateway import routes as gateway_routes
+from app.gateway import ui_render
 
 settings = get_settings()
 limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
@@ -53,3 +53,7 @@ async def _no_stack_trace(request: Request, exc: Exception) -> JSONResponse:
 @limiter.limit("60/minute")
 async def health(request: Request) -> dict[str, object]:
     return {"status": "ok", "mock_mode": settings.mock_mode}
+
+
+app.include_router(gateway_routes.register(limiter))
+app.include_router(ui_render.register(limiter))

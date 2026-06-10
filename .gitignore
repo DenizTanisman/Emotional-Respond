@@ -31,3 +31,4 @@ dist/
 .vscode/
 
 # spaCy models are downloaded, not committed
+*.tsbuildinfo
