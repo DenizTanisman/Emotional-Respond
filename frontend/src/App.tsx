@@ -222,24 +222,39 @@ export default function App() {
           {card ? (
             <div className="suggestion-card">
               <div className="suggestion-head">
-                <span className="suggestion-title">AI suggestion</span>
+                <span className="suggestion-title">
+                  {card.suggestion.blocked ? "⛔ blocked by output guard" : "AI suggestion"}
+                </span>
                 <span className="analysis-line">
                   {`${card.emotion.emotion}(${card.emotion.intensity}): ${card.emotion.summary}`}
                 </span>
               </div>
-              <textarea
-                className="suggestion-text"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-              />
+              {card.suggestion.blocked ? (
+                <div className="blocked-note">
+                  manual reply required — draft was withheld
+                  {card.suggestion.block_reason
+                    ? ` (${card.suggestion.block_reason})`
+                    : ""}
+                </div>
+              ) : (
+                <textarea
+                  className="suggestion-text"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                />
+              )}
               <div className="suggestion-actions">
-                <button className="approve" onClick={() => decide("approve")} disabled={busy}>
-                  Approve & send
-                </button>
+                {!card.suggestion.blocked && (
+                  <button className="approve" onClick={() => decide("approve")} disabled={busy}>
+                    Approve & send
+                  </button>
+                )}
                 <button className="reject" onClick={() => decide("reject")} disabled={busy}>
-                  Reject
+                  {card.suggestion.blocked ? "Dismiss" : "Reject"}
                 </button>
-                <span className="hint">editing before approve is recorded as an edit</span>
+                {!card.suggestion.blocked && (
+                  <span className="hint">editing before approve is recorded as an edit</span>
+                )}
               </div>
             </div>
           ) : (

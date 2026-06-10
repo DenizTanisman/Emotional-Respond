@@ -18,6 +18,7 @@ from langgraph.graph import END, StateGraph
 from app.brain.loader import load_brain
 from app.models import Emotion, Suggestion
 from app.pipeline.emotion import analyze_emotion
+from app.pipeline.guards import apply_guards
 from app.pipeline.suggest import build_prompts, suggest_reply
 
 
@@ -56,9 +57,8 @@ def _llm_call_node(state: PipelineState) -> PipelineState:
 
 
 def _guards_node(state: PipelineState) -> PipelineState:
-    # Phase 4 placeholder: pass-through. Phase 5 adds the PII-leak scan and the
-    # policy red-line guard here, flipping suggestion.blocked when triggered.
-    return {}
+    # Fail-closed output gate: PII re-scan + legal red-lines (Phase 5).
+    return {"suggestion": apply_guards(state["suggestion"])}
 
 
 def build_graph():

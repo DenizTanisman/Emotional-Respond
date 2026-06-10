@@ -67,6 +67,7 @@ class SuggestionRecord(Base):
     )
     message_id: Mapped[int] = mapped_column(ForeignKey("messages.id"))
     suggestion_text: Mapped[str] = mapped_column(Text)
+    blocked: Mapped[bool] = mapped_column(default=False)
     action: Mapped[str] = mapped_column(String(16), default="pending")
     final_text: Mapped[str] = mapped_column(Text, default="")
     edit_distance: Mapped[int] = mapped_column(default=0)
@@ -151,13 +152,14 @@ def list_messages(conversation_id: str) -> list[MessageOut]:
 
 
 def create_suggestion(
-    conversation_id: str, message_id: int, suggestion_text: str
+    conversation_id: str, message_id: int, suggestion_text: str, blocked: bool = False
 ) -> int:
     with Session(get_engine()) as session:
         rec = SuggestionRecord(
             conversation_id=conversation_id,
             message_id=message_id,
             suggestion_text=suggestion_text,
+            blocked=blocked,
         )
         session.add(rec)
         session.commit()
@@ -174,6 +176,8 @@ def record_decision(
         rec = session.get(SuggestionRecord, suggestion_id)
         if rec is None or rec.conversation_id != conversation_id:
             return False
+        if rec.blocked and action in ("approve", "edit"):
+            return False  # a guard-blocked draft can never be sent
         rec.action = action
         rec.final_text = final_text
         rec.edit_distance = (

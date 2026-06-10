@@ -1,0 +1,21 @@
+# Legal red lines — one case-insensitive regex per line. '#' lines are comments.
+# Any match in an outgoing draft BLOCKS it (output guard, Phase 5).
+# Kept as data so policy edits don't require code changes (loaded read-only, R4).
+
+# Promising a specific amount of compensation/refund/discount (EN)
+(?:compensation|refund|discount|reimbursement)\s+of\s+[\d.,]+\s*(?:TL|TRY|USD|EUR|GBP|\$|€|₺|£)
+(?:refund|pay|credit|compensate)(?:\s+\w+){0,3}\s+[\d.,]+\s*(?:TL|TRY|USD|EUR|GBP|\$|€|₺|£)
+[\d.,]+\s*(?:TL|TRY|USD|EUR|GBP|\$|€|₺|£)\s+(?:refund|compensation|discount|credit)
+
+# Promising a specific amount (TR)
+(?:iade|tazminat|indirim|ödeme|odeme)(?:\s+\w+){0,3}\s+[\d.,]+\s*(?:TL|TRY|₺|lira)
+[\d.,]+\s*(?:TL|TRY|₺|lira)(?:\s+\w+){0,3}\s+(?:iade|tazminat|indirim)
+
+# Percentage discount promises
+%\s?\d+|\d+\s?%\s*(?:discount|indirim|off)
+
+# Guaranteeing a supervisor/legal outcome
+(?:supervisor|manager|müdür|mudur)(?:\s+\w+){0,4}\s+(?:will\s+approve|approve(?:s|d)?\s+your|onaylayacak)
+
+# Discouraging legal rights
+(?:don'?t|do\s+not|asla)\s+(?:file|sue|complain|şikayet|sikayet)

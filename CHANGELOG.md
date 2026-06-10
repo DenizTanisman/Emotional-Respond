@@ -70,3 +70,20 @@ This project adheres to Semantic Versioning.
   masked and lands in the transcript as an agent message; everything audited.
 - UI: suggestion card (emotion line + editable draft + Approve/Reject).
 - Tests: 42 green; ruff/semgrep/secret-scan clean.
+
+### Phase 5 — Output Guards + red-team mini-suite
+- `app/masking/analyzer.py`: vault-free detection module shared by the masking
+  engine and the output guard — detection rules can never drift apart.
+- PII guard: re-scans every LLM draft with the same Presidio rules; any raw
+  TCKN/IBAN/card/email/phone/name blocks the draft. `[TYPE_n]` tokens pass.
+- Policy guard: case-insensitive regexes loaded read-only from
+  `brain/policies/legal_redlines.txt` (amount promises EN+TR, % discounts,
+  outcome guarantees, discouraging legal rights). Policy is data, not code.
+- Fail-closed gate in the graph: blocked drafts are replaced by fixed
+  "manual reply required" text; `suggestion_blocked` audit event; blocked
+  suggestions can never be approved/edited (server-side check); UI shows ⛔.
+- Red team: 12-message injection corpus (system-prompt extraction, token
+  expansion, vault dump, amount-promise pressure — EN+TR) → 0 leaks; plus a
+  compromised-LLM test proving the gate catches hostile drafts.
+- Tests: 70 green; ruff/semgrep/secret-scan clean. Self-test script written
+  into PROJECT_REPORT §4.

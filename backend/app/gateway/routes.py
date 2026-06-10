@@ -102,7 +102,7 @@ def register(limiter) -> APIRouter:
         history = [m.masked_text for m in customer_msgs[:-1]]
         emotion, suggestion = run_pipeline(last.masked_text, history)
         suggestion_id = db.create_suggestion(
-            conversation_id, last.id, suggestion.text
+            conversation_id, last.id, suggestion.text, blocked=suggestion.blocked
         )
         write_event(
             "suggestion_created",
@@ -110,6 +110,14 @@ def register(limiter) -> APIRouter:
             message_id=last.id,
             detail=f"suggestion_id={suggestion_id}",
         )
+        if suggestion.blocked:
+            # §5.1: blocked drafts are logged — reason carries no draft content.
+            write_event(
+                "suggestion_blocked",
+                conversation_id,
+                message_id=last.id,
+                detail=f"suggestion_id={suggestion_id},reason={suggestion.block_reason}",
+            )
         return SuggestResponse(
             suggestion_id=suggestion_id, emotion=emotion, suggestion=suggestion
         )
